@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission Données · P4</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--v:#8b7ec8;--v1:#f4eeff;--v2:#e4dbfb;--v3:#c9bdf0;--v7:#6a55b0;--v9:#462980;--n:#2e2a3d;--c:#faf9fc;--j:#f4d35e;--r:#e8b4c8;--ok:#4caf6a;--ko:#d9534f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--c);color:var(--n);font:18px/1.4 'Nunito',system-ui,sans-serif}
+h1,h2,h3,button,.big{font-family:'Fredoka','Nunito',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;height:62px;background:var(--v);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px}
+header h1{font-size:23px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:12px;padding:8px 14px;font-size:16px;cursor:pointer}
+header .info{font:600 16px 'Fredoka',sans-serif;background:var(--j);color:var(--n);border-radius:12px;padding:6px 12px}
+main{max-width:1150px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{background:#fff;border:3px solid var(--v2);border-radius:20px;padding:14px;cursor:pointer;display:flex;gap:12px;align-items:center;transition:transform .1s;text-align:left;font:inherit;color:inherit}
+.tile:hover{border-color:var(--v);transform:translateY(-2px)}
+.tile .n{flex:none;width:50px;height:50px;border-radius:50%;background:var(--v1);display:grid;place-items:center;font:600 24px 'Fredoka',sans-serif;color:var(--v9)}
+.tile h3{margin:0;font-size:19px;color:var(--v9)}.tile p{margin:2px 0 0;font-size:14px}
+.tile .st{font-size:15px;color:#c9a227;letter-spacing:2px}
+.tile.done{border-color:var(--ok)}.tile.done .n{background:var(--ok);color:#fff}
+.btn{background:var(--v);color:#fff;border:0;border-radius:14px;padding:11px 20px;font-size:19px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.j{background:var(--j);color:var(--n)}.btn.s{font-size:15px;padding:7px 12px;background:var(--v2);color:var(--v9)}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.mission{font:600 21px 'Fredoka',sans-serif;color:var(--v9);flex:1;min-width:250px}
+.pill{font:600 15px 'Fredoka',sans-serif;background:var(--v1);border-radius:10px;padding:5px 10px;color:var(--v9)}
+.card{background:#fff;border:3px solid var(--v2);border-radius:18px;padding:16px;margin-bottom:12px}
+.q{font:600 24px/1.25 'Fredoka',sans-serif;text-align:center;margin:8px 0 16px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ch{background:var(--v1);border:3px solid var(--v3);border-radius:16px;padding:14px 10px;font:600 18px 'Fredoka',sans-serif;color:var(--v9);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ch:hover{border-color:var(--v)}.ch.good{background:#e3f5e8;border-color:var(--ok)}.ch.bad{background:#fbe5e4;border-color:var(--ko)}
+.ch svg{width:38px;height:38px}
+.fb{min-height:54px;margin-top:12px;border-radius:14px;padding:10px 14px;font-size:17px;display:none}
+.fb.on{display:block}.fb.ok{background:#e3f5e8;border:2px solid var(--ok)}.fb.ko{background:#fbe5e4;border:2px solid var(--ko)}
+.big-ic{display:flex;justify-content:center;margin-top:4px}.big-ic svg{width:70px;height:70px;color:var(--v7)}
+.overlay{position:fixed;inset:0;background:rgba(250,249,252,.96);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50;gap:14px;padding:20px}
+.overlay.on{display:flex}.overlay h2{font-size:34px;margin:0;color:var(--v9)}.overlay .stars{font-size:54px;color:#e3b91f;letter-spacing:8px}
+input[type=text]{font:600 20px 'Fredoka',sans-serif;border:3px solid var(--v);border-radius:30px;padding:10px 18px;width:100%;color:var(--n);background:#fff}
+/* moteur */
+.sbar{display:flex;gap:8px;align-items:center}.sbar input{flex:1}
+.keys{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.keys button{font:700 18px ui-monospace,Menlo,Consolas,monospace;background:var(--j);border:0;border-radius:10px;padding:6px 12px;cursor:pointer}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
+.pg{border:3px solid var(--v2);border-radius:14px;padding:10px;background:#fff;font-size:14px;transition:.2s}
+.pg b{color:#3b3fa8;font-size:15px}.pg .u{color:#3d7a4a;font-size:12px}
+.pg.hit{border-color:var(--v);background:var(--v1);box-shadow:0 0 0 3px var(--v3)}.pg.miss{opacity:.32}
+.pg.target{outline:3px dashed var(--j);outline-offset:2px}
+/* page web */
+.web{border:3px solid var(--n);border-radius:14px;overflow:hidden;background:#fff}
+.web .addr{background:var(--v1);padding:6px 12px;font:14px ui-monospace,Menlo,Consolas,monospace;border-bottom:2px solid var(--v2)}
+.zone{border:2px dashed var(--v3);border-radius:10px;margin:7px;padding:8px 10px;cursor:pointer;position:relative;font-size:15px}
+.zone:hover{border-color:var(--v);background:var(--v1)}.zone.sel{border:3px solid var(--j);background:#fff8dc}
+.zone.done{border:3px solid var(--ok);background:#eef8f0;cursor:default}.zone.done::after{content:attr(data-lab);position:absolute;right:8px;top:6px;background:var(--ok);color:#fff;border-radius:8px;padding:1px 8px;font:600 13px 'Fredoka',sans-serif}
+.spon{background:var(--n);color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800}
+.cols{display:grid;grid-template-columns:1fr 230px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+/* explorateur */
+.ex{border:3px solid var(--n);border-radius:14px;overflow:hidden;background:#fff}
+.ex-t{background:var(--v9);color:#fff;padding:7px 12px;font-weight:800;display:flex;justify-content:space-between}
+.ex-tools{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--v1);border-bottom:2px solid var(--v2)}
+.ex-tools button{font:600 15px 'Fredoka',sans-serif;border:2px solid var(--v3);background:#fff;border-radius:10px;padding:5px 10px;cursor:pointer;color:var(--v9)}
+.ex-tools button:disabled{opacity:.35;cursor:default}
+.ex-path{display:flex;gap:6px;align-items:center;padding:6px 12px;border-bottom:2px solid var(--v2);font:15px ui-monospace,Menlo,Consolas,monospace}
+.ex-path span{cursor:pointer;color:var(--v7);text-decoration:underline}
+.ex-m{display:grid;grid-template-columns:190px 1fr;min-height:300px}
+.ex-side{background:#fcfbff;border-right:2px solid var(--v2);padding:8px;font-size:15px}
+.ex-side div{padding:5px 8px;border-radius:8px;cursor:pointer}.ex-side div:hover{background:var(--v2)}
+.ex-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:10px;align-content:start}
+.it{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:13px;text-align:center;word-break:break-word}
+.it:hover{background:var(--v1)}.it.sel{background:var(--v2);border-color:var(--v)}.it.drop{background:#fff8dc;border-color:var(--j)}
+.it svg{width:42px;height:42px}.it input{font:13px 'Nunito',sans-serif;width:110px;border:2px solid var(--v);border-radius:6px;padding:2px 4px}
+.tasks{list-style:none;padding:0;margin:0}.tasks li{padding:6px 0;display:flex;gap:8px;align-items:flex-start;font-size:16px}
+.tasks .bx{flex:none;width:24px;height:24px;border-radius:7px;border:3px solid var(--v3);display:grid;place-items:center;color:#fff;font-weight:800}
+.tasks li.ok .bx{background:var(--ok);border-color:var(--ok)}.tasks li.ok{color:#3b7a4a}
+.preview{background:#fff8dc;border:2px solid var(--j);border-radius:12px;padding:10px;white-space:pre-wrap;font-size:15px;margin-top:10px;display:none}
+.lay{display:grid;grid-template-columns:1fr 290px;gap:14px}
+@media(max-width:850px){.lay{grid-template-columns:1fr}.ex-m{grid-template-columns:1fr}.ex-side{display:none}}
+table.cl{border-collapse:collapse;width:100%;background:#fff}table.cl td,table.cl th{border:1px solid var(--v2);padding:6px 8px;text-align:center}table.cl th{background:var(--v2);color:var(--v9)}
+.doc{background:#fff;border:3px solid var(--v2);border-radius:16px;padding:14px;max-width:640px;margin:0 auto 12px}
+.doc .site{color:#3d7a4a;font-size:14px}.doc .meta{border-top:2px dashed var(--v3);margin-top:8px;padding-top:6px;color:var(--v7);font-size:15px}
+.need{background:var(--j);border-radius:12px;padding:8px 12px;font:600 18px 'Fredoka',sans-serif;text-align:center;margin:8px auto;max-width:640px}
+.whos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.whos button{font:600 20px 'Fredoka',sans-serif;background:#fff;border:3px solid var(--v3);border-radius:16px;padding:10px 18px;cursor:pointer;color:var(--v9)}
+.whos button:hover{border-color:var(--v)}
+.small{font-size:14px}
+/* bureau d'accueil */
+.desk{background:linear-gradient(160deg,#8b7ec8,#462980);border-radius:22px;padding:22px 22px 70px;position:relative;min-height:560px;overflow:hidden}
+.desk .icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.dico{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:10px;border-radius:16px;font:600 16px 'Fredoka',sans-serif;text-align:center}
+.dico:hover{background:rgba(255,255,255,.15)}.dico .sq{width:74px;height:74px;border-radius:20px;background:var(--c);display:grid;place-items:center;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.dico .sq svg{width:44px;height:44px}.dico .st{color:var(--j);letter-spacing:2px;font-size:15px}
+.dico .sq b{position:absolute;top:-6px;left:-6px;width:26px;height:26px;border-radius:50%;background:var(--j);color:var(--n);display:grid;place-items:center;font-size:14px}
+.dico.done .sq{outline:4px solid var(--ok)}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:52px;background:rgba(46,42,61,.92);display:flex;align-items:center;gap:12px;padding:0 16px;color:#fff;font:600 15px 'Fredoka',sans-serif}
+.taskbar .tb{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 12px}
+.desk .dgrid{display:grid;grid-template-columns:1fr 270px;gap:20px;align-items:start}
+.desk .note{background:#fff8dc;color:var(--n);border-radius:6px;padding:12px 14px;box-shadow:0 6px 16px rgba(0,0,0,.25);transform:rotate(1.5deg);font-size:15px}
+@media(max-width:800px){.desk .dgrid{grid-template-columns:1fr}.desk .note{transform:none}}
+/* message de mission */
+.brief{max-width:620px;margin:30px auto;background:#fff;border:3px solid var(--v2);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(70,41,128,.15)}
+.brief .bh{background:var(--v9);color:#fff;padding:10px 16px;font:600 16px 'Fredoka',sans-serif;display:flex;justify-content:space-between}
+.brief .bb{padding:18px 20px;font-size:19px}.brief .from{color:var(--v7);font-size:15px;margin-bottom:8px}
+/* navigateur */
+.br{border:3px solid var(--n);border-radius:14px;overflow:hidden;background:#fff}
+.br-tabs{background:var(--v2);display:flex;gap:4px;padding:6px 8px 0}
+.br-tab{background:var(--v1);border-radius:10px 10px 0 0;padding:6px 14px;font-size:14px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br-tab.on{background:#fff;font-weight:800}
+.br-bar{display:flex;gap:8px;align-items:center;padding:6px 10px;background:#fff;border-bottom:2px solid var(--v2)}
+.br-bar .nav{color:var(--v9);font-size:18px;letter-spacing:6px}
+.br-url{flex:1;background:var(--v1);border-radius:20px;padding:5px 14px;font:14px ui-monospace,Menlo,Consolas,monospace;color:var(--n);border:2px solid transparent}
+.br-body{padding:14px;min-height:300px;position:relative}
+.serp-r{padding:8px 0;border-bottom:1px dashed var(--v2)}.serp-r .u{color:#3d7a4a;font-size:13px}.serp-r b{color:#3b3fa8;font-size:17px}.serp-r p{margin:2px 0 0;font-size:15px}
+.engine-logo{font:600 30px 'Fredoka',sans-serif;color:var(--v9);text-align:center;margin:10px 0}
+.misscard{background:#fff8dc;border:3px solid var(--j);border-radius:16px;padding:12px 14px}
+/* immeuble */
+.bld{display:grid;grid-template-columns:1fr 320px;gap:16px}@media(max-width:850px){.bld{grid-template-columns:1fr}}
+.floor{border:3px solid var(--v3);border-radius:14px;margin-bottom:8px;padding:8px 12px;min-height:74px;background:#fff;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;cursor:pointer;position:relative}
+.floor.fd{background:var(--v2)}.floor.over{border-color:var(--j);background:#fff8dc}
+.floor .fl{flex:0 0 100%;display:flex;gap:8px;align-items:center;font:600 16px 'Fredoka',sans-serif;color:var(--v9)}.floor .fl svg{width:24px;height:24px}
+.floor .fl small{font:400 13px 'Nunito',sans-serif;color:var(--v7)}
+.roof{height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-bottom:34px solid var(--v7);margin:0 6px}
+.chip{background:var(--v1);border:2px solid var(--v);border-radius:10px;padding:4px 10px;font:600 15px 'Fredoka',sans-serif}
+.box{background:#e7d3a8;border:4px solid #b9965a;border-radius:10px;padding:14px;min-height:200px;position:relative}
+.box h3{margin:0 0 10px;color:#6b4f1f}
+.dcard{background:#fff;border:3px solid var(--v);border-radius:14px;padding:12px;font:600 20px 'Fredoka',sans-serif;display:flex;gap:10px;align-items:center;cursor:grab;margin-bottom:8px;touch-action:none}
+.dcard svg{width:32px;height:32px}.dcard.picked{border-color:var(--j);box-shadow:0 0 0 4px var(--j)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* enregistrer sous */
+.dlg{max-width:760px;margin:0 auto;border:3px solid var(--n);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 12px 30px rgba(46,42,61,.25)}
+.dlg-t{background:var(--v9);color:#fff;padding:8px 14px;font-weight:800;display:flex;justify-content:space-between}
+.dlg-m{display:grid;grid-template-columns:210px 1fr;min-height:230px}
+.dlg-side{background:#fcfbff;border-right:2px solid var(--v2);padding:8px}
+.dlg-side div{display:flex;gap:8px;align-items:center;padding:8px;border-radius:10px;cursor:pointer;font-size:16px}.dlg-side div:hover{background:var(--v1)}.dlg-side div.on{background:var(--v2);font-weight:800}
+.dlg-side svg{width:24px;height:24px}
+.dlg-files{padding:10px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.dlg-f{display:flex;flex-direction:column;align-items:center;width:110px;font-size:13px;text-align:center;padding:6px;border-radius:10px;cursor:pointer;border:2px solid transparent}.dlg-f:hover{background:var(--v1)}.dlg-f.on{background:var(--v2);border-color:var(--v)}
+.dlg-f svg{width:40px;height:40px}
+.dlg-b{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:2px solid var(--v2);background:var(--v1)}
+.dlg-b input{font:16px 'Nunito',sans-serif;border:2px solid var(--v3);border-radius:8px;padding:6px 10px;flex:1}
+.offline{color:var(--ko);font-weight:800;padding:20px;text-align:center;width:100%}
+/* écran loupes */
+.scr{border:4px solid var(--n);border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#c9bdf0,#8b7ec8)}
+.scr .win{margin:14px;border:3px solid var(--n);border-radius:12px;background:#fff;overflow:hidden}
+.hot{cursor:pointer;outline:3px dashed transparent;outline-offset:2px;border-radius:10px;transition:.15s}
+.hot:hover{outline-color:var(--j)}.hot.good{outline:4px solid var(--ok)}.hot.bad{outline:4px solid var(--ko)}
+.scr .tbar{background:rgba(46,42,61,.92);color:#fff;display:flex;gap:12px;align-items:center;padding:8px 12px}
+.sysq{display:flex;gap:6px;align-items:center;background:#fff;color:var(--n);border-radius:18px;padding:5px 12px;min-width:200px}
+.sitebox{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--v);border-radius:16px;padding:3px 10px;font-size:14px}
+.ctrlf{font:700 14px ui-monospace,Menlo,Consolas,monospace;background:var(--j);border-radius:8px;padding:4px 8px}
+.popup{position:absolute;z-index:5;background:#fff;border:3px solid var(--n);border-radius:12px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.25);width:min(360px,90%)}
+mark{background:var(--j);padding:0 2px;border-radius:3px}
+/* source */
+.clue{cursor:pointer;border-radius:8px;padding:2px 4px;outline:2px dashed transparent}.clue:hover{outline-color:var(--v3);background:var(--v1)}
+.clue.good{background:#e3f5e8;outline:3px solid var(--ok)}.clue.bad{background:#fbe5e4;outline:3px solid var(--ko)}
+.phone{max-width:360px;margin:0 auto;border:6px solid var(--n);border-radius:30px;overflow:hidden;background:#efeaf9}
+.phone .ph{background:var(--v9);color:#fff;padding:10px 14px;font-weight:800}
+.bubble{background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;margin:12px;font-size:16px;box-shadow:0 2px 4px rgba(0,0,0,.08)}
+.player{background:#1e1b29;color:#fff;height:170px;border-radius:10px;display:grid;place-items:center;font-size:40px}
+</style>
+</head>
+<body>
+<header><h1 id="title">Mission Données</h1><span class="info" id="who-lab" style="display:none"></span><button id="home" style="display:none">Menu</button></header>
+<main>
+
+<section class="screen on" id="s-who">
+  <div class="card" style="max-width:720px;margin:20px auto;text-align:center">
+    <h2 style="color:var(--v9);font-size:32px;margin:6px 0">Mission Données</h2>
+    <p>7 missions pour devenir agent ou agente des données : ranger, chercher, vérifier.</p>
+    <h3 style="color:var(--v7)">Qui joue ?</h3>
+    <div class="whos" id="whos"></div>
+    <div class="sbar" style="max-width:460px;margin:0 auto"><input type="text" id="newname" placeholder="Écris ton prénom" maxlength="20"><button class="btn" id="go">C'est moi !</button></div>
+    <p style="margin-top:22px"><button class="btn s" id="teacher">Espace enseignant</button></p>
+  </div>
+</section>
+
+<section class="screen" id="s-menu"></section>
+
+<section class="screen" id="s-game"></section>
+
+<section class="screen" id="s-teacher">
+  <div class="bar"><div class="mission">Espace enseignant · progression sur ce poste</div><button class="btn s" id="t-back">Retour</button></div>
+  <div class="card" id="t-table"></div>
+  <p class="small">La progression est gardée dans ce navigateur, sur ce poste. Rien n'est envoyé sur Internet.</p>
+</section>
+</main>
+
+<div class="overlay" id="ov"><h2 id="ov-t"></h2><div class="stars" id="ov-s"></div><p id="ov-p" style="max-width:560px;font-size:19px"></p><div style="display:flex;gap:10px"><button class="btn" id="ov-menu">Menu</button><button class="btn j" id="ov-again">Rejouer</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const IC={
+hard:'<rect x="2.5" y="3.5" width="19" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 16.5v3.5M8 20.5h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+os:'<rect x="4" y="8" width="16" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="13" r="1.6" fill="currentColor"/><circle cx="15" cy="13" r="1.6" fill="currentColor"/><path d="M12 8V4" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="3.5" r="1.5" fill="currentColor"/>',
+app:'<rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/>',
+file:'<path d="M6 2.5h8l4 4v15H6z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2.5v4h4M8.5 11h7M8.5 14h7M8.5 17h4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+img:'<rect x="3" y="4" width="18" height="16" rx="2" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9.5" r="1.8" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+dir:'<path d="M3 6a1.5 1.5 0 0 1 1.5-1.5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z" fill="#f4d35e" stroke="#6a55b0" stroke-width="1.6" stroke-linejoin="round"/>',
+disque:'<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="12" r="1.4" fill="currentColor"/><path d="M6 12h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+usb:'<rect x="7" y="9" width="10" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9V3h6v6" fill="none" stroke="currentColor" stroke-width="2"/>',
+sd:'<path d="M7 2.5h7l4 4v15H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 3v4M12.5 3v4M15 4.5v3" stroke="currentColor" stroke-width="1.6"/>',
+cloud:'<path d="M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.6a4.2 4.2 0 0 1-.5 9.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+globe:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+loupe:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M14.5 14.5L20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+texte:'<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 11.5h8M8 15h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+guil:'<path d="M5 7c-1.5 1.5-2 3-2 5h4v5H3M15 7c-1.5 1.5-2 3-2 5h4v5h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+cible:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+det:'<path d="M4 10h16M7 10l1.5-5h7L17 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="15.5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15.5" cy="15.5" r="3" fill="none" stroke="currentColor" stroke-width="2"/>',
+};
+const ic=(n,c)=>`<svg viewBox="0 0 24 24" style="color:${c||'var(--v7)'}">${IC[n]}</svg>`;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- sauvegarde ---------- */
+const KEY='missionDonneesP4-v1';
+let DB=JSON.parse(localStorage.getItem(KEY)||'{}'); let ME=null;
+const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);
+  $('#home').style.display=(id==='s-game')?'':'none';}
+function renderWho(){const n=Object.keys(DB).sort((a,b)=>a.localeCompare(b));
+  $('#whos').innerHTML=n.length?n.map(x=>`<button data-n="${esc(x)}">${esc(x)}</button>`).join(''):'<p class="small">Personne n\'a encore joué sur ce poste.</p>';
+  $('#whos').querySelectorAll('button').forEach(b=>b.onclick=()=>login(b.dataset.n));}
+function login(n){n=n.trim();if(!n)return;if(!DB[n])DB[n]={};save();ME=n;$('#who-lab').textContent=n;$('#who-lab').style.display='';menu();}
+$('#go').onclick=()=>login($('#newname').value);$('#newname').onkeydown=e=>{if(e.key==='Enter')login($('#newname').value)};
+$('#home').onclick=()=>menu();
+$('#ov-menu').onclick=()=>{$('#ov').classList.remove('on');menu()};
+
+/* ---------- niveaux ---------- */
+const LV=[
+ {id:'immeuble',t:"L'immeuble de l'ordinateur",i:'hard',run:lvlImmeuble,b:"Un carton vient d'arriver au service informatique ! Dedans : du matériel, des programmes, des fichiers… Range chaque objet au bon étage de l'immeuble de l'ordinateur. Glisse la carte sur l'étage (ou touche la carte, puis l'étage). Si tu te trompes, un rappel t'aidera."},
+ {id:'supports',t:'Où dorment mes fichiers ?',i:'cloud',run:lvlSupports,b:"Des élèves ont besoin d'aide pour enregistrer ou ouvrir leurs fichiers. À chaque fois, choisis le bon endroit dans la fenêtre : l'ordinateur, la clé USB, la carte mémoire ou le cloud de l'école."},
+ {id:'operateurs',t:'Le moteur à opérateurs',i:'guil',run:lvlOperateurs,b:"Le moteur de recherche de l'école donne trop de résultats ! Pour chaque demande, écris une requête qui donne <b>seulement</b> la page voulue. Tes outils secrets : les <b>\"guillemets\"</b>, le signe <b>-</b> et un mot-clé en plus."},
+ {id:'intentions',t:'La chasse aux intentions',i:'cible',run:lvlIntentions,b:"Sur une page Web, chaque morceau veut quelque chose de toi. Ouvre les deux pages, clique sur chaque morceau et démasque son intention : t'informer, te vendre, te faire rester…"},
+ {id:'source',t:'Qui me parle ?',i:'det',run:lvlSource,b:"Six contenus sur les requins circulent dans l'école. Enquête : clique sur l'indice qui montre <b>qui parle</b>, puis décide si on peut utiliser ce contenu pour le besoin donné."},
+ {id:'bureau',t:'Le grand ménage',i:'dir',run:lvlBureau,b:"Le dossier d'un élève est en désordre : des noms bizarres, des doublons… Remets de l'ordre avec l'explorateur de fichiers. Les missions se cochent toutes seules."},
+ {id:'loupes',t:'Une loupe pour chaque endroit',i:'loupe',run:lvlLoupes,b:"Sur cet écran, il y a 4 loupes différentes : le moteur de recherche, la loupe du site, Ctrl + F et la recherche de l'ordinateur. Pour chaque demande, clique sur la bonne loupe et lance la recherche."},
+];
+
+/* 1. immeuble : glisser les cartes aux étages */
+function lvlImmeuble(root){
+  const FL=[['fichier','Fichiers','les objets fabriqués : un texte, une photo, un son','file'],['dossier','Dossiers','les boîtes de rangement','dir'],['logiciel','Logiciels et applications','les ateliers : écrire, dessiner, chercher','app'],['os',"Système d'exploitation",'le gardien qui fait tout fonctionner','os'],['hard','Hardware','la fondation : le matériel qu\'on peut toucher','hard']];
+  const W={hard:"C'est du matériel : tu peux le toucher.",os:"C'est le gardien qui démarre l'appareil et fait tout fonctionner.",logiciel:"Il sert à faire quelque chose.",fichier:"C'est un objet fabriqué : il a un nom et souvent une extension (.jpg, .docx).",dossier:"Il sert à ranger des fichiers."};
+  const ALL=[["le clavier",'hard','hard'],["la clé USB",'hard','usb'],["le disque dur",'hard','disque'],["l'écran",'hard','hard'],["Windows",'os','os'],["Android",'os','os'],["iPadOS",'os','os'],["le traitement de texte",'logiciel','texte'],["le navigateur",'logiciel','globe'],["Scratch",'logiciel','app'],["l'appli Photos",'logiciel','img'],["poeme_hiver.docx",'fichier','file'],["volcan_etna.jpg",'fichier','img'],["ma_voix.m4a",'fichier','file'],["Sciences",'dossier','dir'],["Exposés P4",'dossier','dir']];
+  const L=shuffle(ALL).slice(0,10);let picked=null;const tried={};
+  root.innerHTML=`<div class="bar"><div class="mission">Range chaque objet du carton au bon étage.</div><span class="pill" id="cnt">0 / ${L.length}</span></div>
+   <div class="bld"><div><div class="roof"></div>${FL.map(f=>`<div class="floor ${f[0]==='hard'?'fd':''}" data-f="${f[0]}"><div class="fl">${f[1]}</div></div>`).join('')}</div>
+   <div><div class="fb" id="fb" style="margin:0 0 10px"></div><div class="box"><h3>📦 Le carton</h3><div id="carton">${L.map((c,k)=>`<div class="dcard" draggable="true" data-k="${k}">${esc(c[0])}</div>`).join('')}</div></div></div></div>`;
+  let done=0;
+  function drop(k,f){const c=L[k];const el=root.querySelector(`.dcard[data-k="${k}"]`);if(!el)return;
+    if(c[1]===f){el.remove();const fl=root.querySelector(`.floor[data-f="${f}"]`);fl.insertAdjacentHTML('beforeend',`<span class="chip">${esc(c[0])}</span>`);done++;$('#cnt').textContent=`${done} / ${L.length}`;
+      $('#fb').className='fb on ok';$('#fb').innerHTML='✔ Bien rangé !';picked=null;if(done===L.length)setTimeout(()=>finish('Chaque mot a sa place : hardware, système d\'exploitation, logiciel, dossier, fichier.'),900)}
+    else{if(!tried[k])ERR++;tried[k]=1;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400);$('#fb').className='fb on ko';const F=FL.find(x=>x[0]===f);$('#fb').innerHTML=`✘ Pas cet étage. <b>Rappel</b> : étage « ${F[1]} » = ${F[2]}. Essaie un autre étage.`}}
+  root.querySelectorAll('.dcard').forEach(el=>{el.ondragstart=e=>e.dataTransfer.setData('text/plain',el.dataset.k);
+    el.onclick=()=>{root.querySelectorAll('.dcard').forEach(x=>x.classList.remove('picked'));el.classList.add('picked');picked=+el.dataset.k}});
+  root.querySelectorAll('.floor').forEach(fl=>{fl.ondragover=e=>{e.preventDefault();fl.classList.add('over')};fl.ondragleave=()=>fl.classList.remove('over');
+    fl.ondrop=e=>{e.preventDefault();fl.classList.remove('over');drop(+e.dataTransfer.getData('text/plain'),fl.dataset.f)};
+    fl.onclick=()=>{if(picked!==null)drop(picked,fl.dataset.f)}});}
+
+/* 2. supports : fenêtre Enregistrer sous / Ouvrir */
+function lvlSupports(root){
+  const LOC=[['pc','Ce PC › Documents','disque'],['usb','Clé USB (E:)','usb'],['sd','Carte mémoire (D:)','sd'],['cloud',"Cloud de l'école",'cloud']];
+  const S=[
+   {mode:'save',q:"Tu veux finir ton exposé ce soir à la maison. Tu n'as pas de clé USB.",file:'expose_volcans',ok:['cloud'],why:"Le cloud : chez toi, tu ouvres le cloud de l'école avec ton compte et tu retrouves ton exposé.",noUsb:true},
+   {mode:'save',q:"Demain, tu ne seras pas sur ce PC mais sur le PC n°5.",file:'poeme_hiver',ok:['cloud','usb'],why:"Le cloud (ou une clé USB que tu transportes) : le disque dur, lui, reste dans ce PC."},
+   {mode:'save',q:"Tu vas présenter ton travail dans une autre école, qui n'a ni Internet ni ton compte.",file:'presentation_loup',ok:['usb'],why:"La clé USB : elle passe d'un ordinateur à l'autre, sans Internet ni compte."},
+   {mode:'open',q:"Il n'y a pas d'Internet aujourd'hui. Ouvre ton texte d'hier, enregistré sur ce PC.",file:'texte_hier.txt',at:'pc',why:"Il était sur le disque dur de ce PC : pas besoin d'Internet pour l'ouvrir."},
+   {mode:'open',q:"L'appareil photo de la classe est plein. Ouvre les photos de la sortie pour les copier sur l'ordinateur.",file:'photo_sortie.jpg',at:'sd',why:"Les photos de l'appareil sont sur sa petite carte mémoire (SD)."},
+   {mode:'save',q:"Toute la classe doit compléter le même tableau, chacun sur sa tablette.",file:'tableau_meteo',ok:['cloud'],why:"Dans le cloud, plusieurs personnes peuvent ouvrir et compléter le même fichier."}];
+  let i=0;
+  function step(){const s=S[i];let loc=null,file=null,tried=false;const net=!(s.mode==='open'&&s.at==='pc');
+    const files={pc:['texte_hier.txt','dessin.png'],usb:s.noUsb?null:['ancien_projet.txt'],sd:['photo_sortie.jpg','photo_sortie_2.jpg'],cloud:net?['exposes_classe']:'off'};
+    root.innerHTML=`<div class="bar"><div class="mission">${s.q}</div><span class="pill">${i+1} / ${S.length}</span></div>
+     <div class="dlg"><div class="dlg-t"><span>${s.mode==='save'?'Enregistrer sous':'Ouvrir'}</span><span>✕</span></div>
+     <div class="dlg-m"><div class="dlg-side">${LOC.map(l=>`<div data-l="${l[0]}">${ic(l[2])}${l[1]}</div>`).join('')}</div><div class="dlg-files" id="df"><p class="small">Choisis un emplacement à gauche.</p></div></div>
+     <div class="dlg-b">${s.mode==='save'?`Nom : <input value="${s.file}" readonly>`:`Fichier : <input id="fn" readonly placeholder="clique sur un fichier">`}<button class="btn" id="okb" disabled>${s.mode==='save'?'Enregistrer':'Ouvrir'}</button></div></div>
+     <div class="fb" id="fb" style="max-width:760px;margin:12px auto 0"></div><div style="text-align:center;margin-top:10px"><button class="btn" id="nx" style="display:none">Situation suivante</button></div>`;
+    root.querySelectorAll('.dlg-side div').forEach(d=>d.onclick=()=>{loc=d.dataset.l;file=null;root.querySelectorAll('.dlg-side div').forEach(x=>x.classList.toggle('on',x===d));
+      const f=files[loc];
+      $('#df').innerHTML=f==='off'?'<div class="offline">☁️✕ Pas de connexion Internet : le cloud est inaccessible.</div>':f===null?'<div class="offline">Aucune clé USB n\'est branchée.</div>':f.map(n=>`<div class="dlg-f" data-n="${n}">${ic(n.includes('.')?(n.endsWith('.jpg')||n.endsWith('.png')?'img':'file'):'dir')}${n}</div>`).join('');
+      $('#okb').disabled=s.mode==='open'||f==='off'||f===null;
+      $('#df').querySelectorAll('.dlg-f').forEach(x=>x.onclick=()=>{if(s.mode!=='open')return;$('#df').querySelectorAll('.dlg-f').forEach(y=>y.classList.remove('on'));x.classList.add('on');file=x.dataset.n;$('#fn').value=file;$('#okb').disabled=false})});
+    $('#okb').onclick=()=>{const good=s.mode==='save'?s.ok.includes(loc):(loc===s.at&&file===s.file);
+      if(good){$('#fb').className='fb on ok';$('#fb').innerHTML=`✔ ${s.mode==='save'?'Fichier enregistré. ':'Fichier ouvert. '}${s.why}`;$('#okb').disabled=true;$('#nx').style.display=''}
+      else{if(!tried)ERR++;tried=true;$('#fb').className='fb on ko';$('#fb').innerHTML='✘ Pas le meilleur choix. Faut-il Internet ? Où sera l\'élève ? Faut-il transporter le fichier ?'}};
+    $('#nx').onclick=()=>{i++;i<S.length?step():finish('Disque dur, clé USB, carte mémoire, cloud : tu sais où dorment les fichiers.')};}
+  step();}
+
+const PAGES=[
+ ["Le jaguar","Le jaguar est un animal, un grand félin d'Amérique. Il vit dans la forêt et nage très bien."],
+ ["Jaguar, la voiture","Jaguar est une marque de voiture de sport. Son logo montre un félin qui bondit."],
+ ["La souris grise","La souris est un petit animal, un rongeur gris. Elle se cache dans les greniers."],
+ ["La souris de l'ordinateur","La souris de l'ordinateur sert à déplacer la flèche. On fait un clic pour ouvrir."],
+ ["Le poisson rouge","Le poisson rouge vit dans un aquarium ou un étang."],
+ ["Le récif de corail","Dans le récif, chaque poisson trouve un abri. Le corail peut être rouge ou violet."],
+ ["La pomme de terre","La pomme de terre pousse sous la terre. On en fait des frites."],
+ ["La tarte aux pommes","On cueille des pommes au verger. Le pommier pousse dans une bonne terre."],
+ ["Le volcan Etna","L'Etna est un volcan d'Italie. Sa lave coule encore souvent."],
+ ["Le volcan en bicarbonate","Une expérience : du vinaigre et du bicarbonate font un volcan qui mousse."],
+ ["Le château fort","Au Moyen Âge, le château fort protège les habitants avec ses tours."],
+ ["Le château de sable","À la plage, on construit un château de sable avec un seau."]];
+const norm=w=>w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[sx]$/,'');
+const words=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(norm);
+function engine(q){const toks=[];let m;const re=/(-?)"([^"]*)"|(-?)(\S+)/g;
+  while((m=re.exec(q))){if(m[2]!==undefined)toks.push({neg:!!m[1],ph:words(m[2])});else{const w=words(m[4]);if(w.length)toks.push({neg:!!m[3],ph:w})}}
+  return PAGES.map((p,i)=>{const ws=words(p[0]+' '+p[1]);
+    const has=ph=>{for(let s=0;s+ph.length<=ws.length;s++){if(ph.every((w,k)=>ws[s+k]===w))return true}return false};
+    if(!toks.length)return false;
+    return toks.every(t=>{const h=t.ph.length===1?ws.includes(t.ph[0]):has(t.ph);return t.neg?!h:h});});}
+/* 3. opérateurs : vrai navigateur */
+function lvlOperateurs(root){
+  const M=[["Tu fais un exposé sur l'animal jaguar.",[0]],["Tu cherches seulement le poisson rouge de l'aquarium.",[4],"La page du récif contient aussi « poisson » et « rouge », mais séparés. Mets l'expression entre guillemets, ou ajoute un mot comme aquarium."],["Tu veux la page sur la pomme de terre, pas sur la tarte.",[6],"La page de la tarte contient aussi « pommes » et « terre », mais séparés. Pour garder seulement l'expression « pomme de terre », mets-la entre guillemets."],
+           ["Tu cherches un vrai volcan, pas une expérience.",[8]],["Tu prépares une sortie au château fort.",[10]],["Tu veux savoir comment marche la souris de l'ordinateur.",[3]]];
+  let i=0;
+  function step(){const [mis,tg,tip]=M[i];let tries=0;
+    root.innerHTML=`<div class="bar"><div class="mission">Demande ${i+1} / ${M.length}</div></div>
+     <div class="lay"><div>${browser('https://moteur-junior.example','Moteur junior'.split('|'),`<div class="engine-logo">${ic('loupe').replace('<svg','<svg width="30" height="30"')} Moteur junior</div>
+      <div class="sbar"><input type="text" id="qq" placeholder="tes mots-clés" autocomplete="off"><button class="btn" id="srch">Chercher</button></div>
+      <div class="keys"><button data-k='"'>" "</button><button data-k="-">-</button></div><div id="res"></div>`)}</div>
+     <div><div class="misscard"><b>📌 La demande</b><p style="margin:6px 0">${mis}</p><p class="small">Le moteur doit rendre <b>une seule page</b> : « ${PAGES[tg[0]][0]} ».</p></div><div class="fb" id="fb"></div><div style="text-align:center;margin-top:10px"><button class="btn" id="nx" style="display:none">Demande suivante</button></div>
+      <div class="card small" style="margin-top:12px"><b>Rappel</b><br><b>"pomme de terre"</b> : les mots collés, dans cet ordre.<br><b>jaguar -voiture</b> : retire les pages avec « voiture ».<br><b>souris clic</b> : les pages qui ont tous les mots.</div></div></div>`;
+    const inp=$('#qq');inp.focus();
+    root.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const s=inp.selectionStart??inp.value.length;
+      inp.value=inp.value.slice(0,s)+(k==='"'?'""':'-')+inp.value.slice(s);inp.focus();inp.setSelectionRange(s+1,s+1)});
+    const go=()=>{const r=engine(inp.value);const got=r.map((x,k)=>x?k:-1).filter(k=>k>=0);
+      $('#res').innerHTML=`<p class="small" style="color:var(--v7)">${got.length} résultat${got.length>1?'s':''} pour <b>${esc(inp.value)}</b></p>`+(got.length?got.map(k=>`<div class="serp-r"><div class="u">www.site-${k+1}.be</div><b>${PAGES[k][0]}</b><p>${PAGES[k][1]}</p></div>`).join(''):'<p>Aucune page ne contient tous ces mots.</p>');
+      const ok=got.length===tg.length&&tg.every(k=>got.includes(k));
+      if(ok){$('#fb').className='fb on ok';$('#fb').innerHTML=`✔ Parfait : une seule page, la bonne.`;$('#nx').style.display='';$('#srch').disabled=true}
+      else{tries++;if(tries===2)ERR++;$('#fb').className='fb on ko';
+        $('#fb').innerHTML=got.length===0?'✘ Aucune page. Vérifie l\'orthographe ou enlève un mot.':got.length>tg.length?(tip&&!inp.value.includes('"')?'✘ '+got.length+' pages : c\'est trop. '+tip:`✘ ${got.length} pages : c'est trop. Ajoute un mot, des guillemets ou un signe moins.`):'✘ Ce n\'est pas la bonne page. Relis la demande.';}};
+    $('#srch').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+    $('#nx').onclick=()=>{i++;i<M.length?step():finish('Tu sais utiliser les guillemets et le signe moins.')};}
+  step();}
+
+function menu(){show('s-menu');const P=DB[ME]||{};let tot=0;$('#title').textContent='Mission Données';
+  LV.forEach(l=>tot+=(P[l.id]||0));
+  $('#s-menu').innerHTML=`<div class="desk"><div class="dgrid"><div class="note" style="order:2"><b>Post-it de la cheffe du Service Données</b><br>Bienvenue ${esc(ME)} ! Ouvre une icône pour recevoir ta mission. Chaque mission réussie te rapporte des étoiles.</div>
+   <div class="icons">${LV.map((l,k)=>{const s=P[l.id]||0;return `<button class="dico ${s?'done':''}" data-k="${k}"><span class="sq"><b>${k+1}</b>${ic(l.i)}</span>${l.t}<span class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`}).join('')}</div></div>
+   <div class="taskbar"><span class="tb">${ic('app','#fff').replace('<svg','<svg width="20" height="20"')} Agent·e : ${esc(ME)}</span><span class="tb">★ ${tot} / ${LV.length*3}</span>${tot===LV.length*3?'<span class="tb" style="background:var(--j);color:var(--n)">Badge : agent·e des données</span>':''}<span style="flex:1"></span><span class="tb" id="clock"></span></div></div>`;
+  const d=new Date();$('#clock').textContent=d.toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'});
+  $('#s-menu').querySelectorAll('.dico').forEach(b=>b.onclick=()=>start(+b.dataset.k));}
+let CUR=0, ERR=0;
+function start(k){CUR=k;ERR=0;show('s-game');$('#title').textContent=LV[k].t;document.onkeydown=null;
+  $('#ov-again').onclick=()=>{$('#ov').classList.remove('on');start(k)};
+  const g=$('#s-game');g.innerHTML=`<div class="brief"><div class="bh"><span>📩 Nouveau message · Service Données</span><span>Mission ${k+1}</span></div><div class="bb"><div class="from">De : la cheffe du Service Données · À : ${esc(ME)}</div>${LV[k].b}<div style="text-align:right;margin-top:14px"><button class="btn" id="accept">J'accepte la mission</button></div></div></div>`;
+  $('#accept').onclick=()=>LV[k].run(g);}
+function browser(url,tabs,body,id){return `<div class="br"${id?` id="${id}"`:''}><div class="br-tabs">${tabs.map((t,i)=>`<span class="br-tab ${i===0?'on':''}">${esc(t)}</span>`).join('')}<span class="br-tab">+</span></div><div class="br-bar"><span class="nav">←→↻</span><span class="br-url">${esc(url)}</span></div><div class="br-body">${body}</div></div>`}
+
+function finish(msg){const s=ERR<=1?3:ERR<=3?2:1;const P=DB[ME];P[LV[CUR].id]=Math.max(P[LV[CUR].id]||0,s);save();
+  $('#ov-t').textContent='Mission réussie !';$('#ov-s').textContent='★'.repeat(s)+'☆'.repeat(3-s);
+  $('#ov-p').innerHTML=(ERR?`${ERR} erreur${ERR>1?'s':''}. `:'Zéro erreur ! ')+(msg||'');$('#ov').classList.add('on');$('#title').textContent='Mission Données';}
+
+
+/* 4. intentions dans le navigateur */
+const INT=[["informer","M'informer"],["vendre","Me vendre"],["rester","Me faire rester"],["guider","Me guider"],["donnees","Demander mes données"],["partager","Me faire partager"]];
+function lvlIntentions(root){
+  const P1={t:'hérisson - Moteur junior',addr:'https://moteur-junior.example/recherche?q=herisson',z:[
+   ['vendre',`<span class="spon">Sponsorisé</span> <b>Croquettes Hérisson Bonheur : -20 % !</b><br><span class="small">Livraison gratuite. Commande maintenant !</span>`,'C\'est une publicité : la boutique a payé pour être en premier.'],
+   ['informer',`<b>Hérisson — Encyclopédie junior</b><br><span class="small">Le hérisson est un petit mammifère couvert de piquants…</span>`,'Un article d\'encyclopédie veut t\'informer.'],
+   ['rester',`<b>Vidéos</b> · ▶ Bébés hérissons trop mignons · ▶ Top 10 animaux piquants`,'Les vidéos te donnent envie de cliquer encore et de rester.'],
+   ['guider',`<b>Autres questions posées</b> · Que mange un hérisson ? ⌄ · Combien de temps vit-il ? ⌄`,'Ces questions te guident vers d\'autres recherches (et te gardent sur le moteur).']]};
+  const P2={t:'Le hérisson - Nature Junior',addr:'https://www.nature-junior.example/herisson',z:[
+   ['guider','<b>Nature Junior</b> · Accueil · Animaux · Jeux · Contact','Le menu t\'aide à te déplacer dans le site.'],
+   ['informer','<b style="color:var(--v9);font-size:18px">Le hérisson, un piquant ami du jardin</b><br><span class="small">Il vit dans les haies et mange des insectes, des vers et des limaces…</span>','Le titre et le texte de l\'article t\'informent.'],
+   ['vendre','<span class="spon">PUB</span> Le jeu « Hérisson Turbo » — Télécharge-le !','Une publicité veut te vendre un jeu.'],
+   ['partager','📤 Envoyer à un ami · Partager','Ces boutons veulent que tu envoies la page à d\'autres.'],
+   ['rester','<b>Tu aimeras aussi</b> : ▶ Le hérisson qui fait du skate · ▶ Hérisson vs chat','Les suggestions veulent te faire rester sur le site.'],
+   ['donnees','Inscris-toi : ton adresse e-mail ici ………… OK','On te demande tes données (ton adresse e-mail).'],
+   ['donnees','<span style="background:var(--n);color:#fff;padding:2px 6px;border-radius:6px">🍪 Ce site utilise des cookies. Accepter · Refuser</span>','Le bandeau cookies demande ton accord pour retenir ce que tu fais.']]};
+  let pi=0;
+  function page(){const P=[P1,P2][pi];let sel=null,left=P.z.length;const tried={};
+    root.innerHTML=`<div class="bar"><div class="mission">Clique sur un morceau de la page, puis choisis son intention.</div><span class="pill">Page ${pi+1} / 2</span></div>
+     <div class="lay"><div>${browser(P.addr,[P.t],P.z.map((z,k)=>`<div class="zone" data-k="${k}">${z[1]}</div>`).join(''))}</div>
+     <div><div class="card"><h3 style="margin:0 0 8px;color:var(--v9)">Son intention ?</h3><div style="display:grid;gap:8px">${INT.map(x=>`<button class="ch" data-i="${x[0]}" style="padding:9px">${x[1]}</button>`).join('')}</div><div class="fb" id="fb"></div></div></div></div>`;
+    root.querySelectorAll('.zone').forEach(z=>z.onclick=()=>{if(z.classList.contains('done'))return;root.querySelectorAll('.zone').forEach(x=>x.classList.remove('sel'));z.classList.add('sel');sel=+z.dataset.k;$('#fb').className='fb';});
+    root.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(sel===null){$('#fb').className='fb on ko';$('#fb').textContent='Clique d\'abord sur un morceau de la page.';return}
+      const z=P.z[sel];const el=root.querySelector(`.zone[data-k="${sel}"]`);
+      if(b.dataset.i===z[0]){el.classList.remove('sel');el.classList.add('done');el.dataset.lab=b.textContent;$('#fb').className='fb on ok';$('#fb').innerHTML='✔ '+z[2];sel=null;left--;
+        if(!left)setTimeout(()=>{pi++;pi<2?page():finish('Avant de cliquer, tu te demandes : qu\'est-ce qu\'on attend de moi ?')},1300)}
+      else{if(!tried[sel])ERR++;tried[sel]=1;$('#fb').className='fb on ko';$('#fb').textContent='✘ Pas tout à fait. Qui gagne quelque chose si tu cliques ici ?'}});}
+  page();}
+
+/* 5. qui me parle : fouiller les vrais écrans */
+function lvlSource(root){
+  const C=(t,ok)=>`<span class="clue" data-ok="${ok?1:0}">${t}</span>`;
+  const D=[
+   {k:'web',tab:'Requin blanc - Encyclopédie junior',url:'https://encyclo-junior.example/requin-blanc',html:()=>`<h2 style="margin:0 0 6px">${C('Requin blanc')}</h2><p>${C('Le requin blanc peut mesurer jusqu\'à 6 mètres. Il chasse surtout des phoques.')}</p><p class="small" style="border-top:1px solid var(--v2);padding-top:8px;margin-top:30px">${C('Article écrit et relu par l\'équipe de rédaction de l\'encyclopédie · mis à jour en 2025',1)}</p>`,need:"Ton exposé sur la taille des requins.",use:true,why:"Une équipe connue, une date, l'intention d'informer : on peut l'utiliser (et vérifier sur une 2e source)."},
+   {k:'web',tab:'Les requins de Tom',url:'https://lesrequinsdetom.example',html:()=>`<h2 style="margin:0 0 6px">${C('Les requins de Tom 🦈')}</h2><p>${C('Moi je pense que les requins sont les animaux les plus cool !!! Ils ont 3 000 dents.')}</p><p class="small" style="margin-top:30px">${C('À propos : je m\'appelle Tom, j\'ai 14 ans et je suis fan de requins.',1)}</p>`,need:"Ton exposé : combien de dents a un requin ?",use:false,why:"C'est l'avis d'un fan, sans source : très bien pour un avis, pas pour un chiffre d'exposé."},
+   {k:'web',tab:'Gourde Requin',url:'https://goodies-requin.example/gourde',html:()=>`<h2 style="margin:0 0 6px">${C('Gourde Requin : 14,99 €')}</h2><p>${C('Avec la gourde Requin, tu bois comme un vrai prédateur ! Les requins mangent des poissons… et toi, tu bois dans notre gourde !')}</p><p class="small" style="margin-top:30px">${C('© Goodies Requin SA · Boutique officielle de la marque',1)}</p>`,need:"Ton exposé sur ce que mangent les requins.",use:false,why:"Une marque veut vendre : ce n'est pas une source pour un exposé."},
+   {k:'phone',html:()=>`<div class="phone"><div class="ph">Messages</div><div class="bubble"><span class="small" style="color:var(--v7)">↪ Transféré plusieurs fois</span><br>${C('URGENT ! Un requin géant a été vu à la mer du Nord ! Partage à 10 amis !!!')}</div><div style="height:90px"></div></div>`,none:true,need:"Savoir s'il y a vraiment un requin géant à la mer du Nord.",use:false,why:"On ne sait pas qui parle : on ne le croit pas et on ne le transfère pas. On demande à un adulte."},
+   {k:'web',tab:'Les requins - Musée des sciences',url:'https://museum-sciences.example/expositions/requins',html:()=>`<h2 style="margin:0 0 6px">${C('Exposition : 450 millions d\'années de requins')}</h2><p>${C('Les requins existaient bien avant les dinosaures.')}</p><p class="small" style="margin-top:30px">${C('Texte rédigé par les scientifiques du musée · 2026',1)}</p>`,need:"Ton exposé sur l'histoire des requins.",use:true,why:"Des scientifiques connus, une date récente : source fiable pour un exposé."},
+   {k:'web',tab:'▶ LES REQUINS VONT TE MANGER',url:'https://video.example/watch?v=requin',html:()=>`<div class="player">▶</div><h3 style="margin:8px 0 2px">${C('« Les requins mangent des humains tous les jours, abonnez-vous ! »')}</h3><p class="small">${C('GamerShark · 2,3 millions d\'abonnés',1)} · 4,1 M de vues</p>`,need:"Ton exposé : les requins sont-ils dangereux ?",use:false,why:"Beaucoup de vues ne veut pas dire vrai : il veut surtout des abonnés. On cherche une source sérieuse."}];
+  let i=0;const L=shuffle(D);
+  function step(){const d=L[i];let ph=0,tried=false;
+    const scr=()=>d.k==='phone'?d.html():browser(d.url,[d.tab],d.html());
+    function q(){root.innerHTML=`<div class="bar"><div class="mission">${ph?'Pour ce besoin, tu l\'utilises ?':'Clique sur l\'indice qui montre qui parle.'}</div><span class="pill">${i+1} / ${L.length}</span></div>
+      <div class="lay"><div id="scr">${scr()}</div><div>${ph?`<div class="misscard"><b>📌 Le besoin</b><p style="margin:6px 0">${d.need}</p></div><div style="display:grid;gap:8px;margin-top:10px"><button class="ch" data-k="0">Oui, je l'utilise</button><button class="ch" data-k="1">Non, je cherche ailleurs</button></div>`:`<div class="card small">Fouille l'écran : en haut, en bas, sous la vidéo… Si personne ne signe, clique sur le bouton.</div><button class="ch" id="none" style="width:100%">🤷 On ne sait pas qui parle</button>`}<div class="fb" id="fb"></div><div style="text-align:center;margin-top:10px"><button class="btn" id="nx" style="display:none">Suivant</button></div></div></div>`;
+      tried=false;
+      const ok=t=>{$('#fb').className='fb on ok';$('#fb').innerHTML='✔ '+t;$('#nx').style.display='';root.querySelectorAll('.clue,#none,.ch').forEach(x=>x.style.pointerEvents='none')};
+      const ko=t=>{if(!tried)ERR++;tried=true;$('#fb').className='fb on ko';$('#fb').innerHTML='✘ '+t};
+      if(!ph){root.querySelectorAll('.clue').forEach(c=>c.onclick=()=>{if(c.dataset.ok==='1'){c.classList.add('good');ok('Bien vu : c\'est ici qu\'on apprend qui parle.')}else{c.classList.add('bad');ko(d.none?'Ce texte ne dit pas qui l\'a écrit.':'Ce morceau dit <b>quoi</b>, pas <b>qui</b>. Cherche une signature, un nom.')}});
+        $('#none').onclick=()=>{if(d.none){$('#none').classList.add('good');ok('Exact : aucun nom, aucune source. C\'est déjà un signal d\'alerte.')}else{$('#none').classList.add('bad');ko('Si, quelqu\'un signe ce contenu. Regarde bien partout.')}}}
+      else root.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(+b.dataset.k===(d.use?0:1)){b.classList.add('good');ok(d.why)}else{b.classList.add('bad');ko('Relis qui parle et pourquoi.')}});
+      $('#nx').onclick=()=>{if(!ph){ph=1;q()}else{i++;i<L.length?step():finish('Qui parle ? Où ? Quand ? Pourquoi ? Tu sais questionner une source.')}};}
+    q();}
+  step();}
+
+
+/* 6. bureau simulé */
+function lvlBureau(root){
+  let uid=0;const F=(n,type,txt,ch)=>({id:++uid,n,type,txt:txt||'',ch:ch||[]});
+  const ROOT=F('Mon_dossier','dir','',[
+    F('IMG_2041.png','img','Dessin : le volcan'),F('IMG_2042.png','img','Dessin : le hérisson'),F('IMG_2042 (1).png','img','Dessin : le hérisson (copie en double)'),
+    F('doc1.txt','file','Poème de l\'hiver\nLa neige tombe en silence…'),F('modele_fiche_lecture.txt','file','MODÈLE - Fiche de lecture\nTitre :\nAuteur :'),F('calcul.txt','file','Problèmes de fractions')]);
+  const TRASH=[];let cwd=[ROOT],sel=null,clip=null,renaming=null;
+  const find=(n,pred,path=[])=>{for(const c of n.ch){if(pred(c))return c;if(c.type==='dir'){const r=find(c,pred);if(r)return r}}return null};
+  const inDir=(dirName,pred)=>{const d=find(ROOT,c=>c.type==='dir'&&c.n.toLowerCase()===dirName.toLowerCase());return d?d.ch.some(pred):false};
+  const T=[
+   ["Crée un dossier <b>Sciences</b>.",()=>!!find(ROOT,c=>c.type==='dir'&&c.n.toLowerCase()==='sciences')],
+   ["Ouvre <b>IMG_2041.png</b> pour voir ce que c'est, puis renomme-le avec un nom explicite (avec le mot <b>volcan</b>).",()=>!!find(ROOT,c=>c.type==='img'&&c.txt.includes('volcan')&&/volcan/i.test(c.n)&&/\.png$/i.test(c.n))],
+   ["Déplace le dessin du volcan dans <b>Sciences</b>.",()=>inDir('Sciences',c=>/volcan/i.test(c.n)&&c.type==='img')],
+   ["Renomme <b>doc1.txt</b> avec un nom qui dit ce qu'il contient (avec le mot <b>poeme</b> ou <b>hiver</b>).",()=>!!find(ROOT,c=>c.txt.startsWith('Poème')&&/(poeme|poème|hiver)/i.test(c.n))],
+   ["Duplique <b>modele_fiche_lecture.txt</b> : il doit y en avoir 2.",()=>{let k=0;const w=n=>n.ch.forEach(c=>{if(c.txt.startsWith('MODÈLE'))k++;if(c.type==='dir')w(c)});w(ROOT);return k>=2}],
+   ["Supprime le doublon <b>IMG_2042 (1).png</b>.",()=>!find(ROOT,c=>c.n==='IMG_2042 (1).png')&&!!find(ROOT,c=>c.n==='IMG_2042.png')],
+  ];
+  const cur=()=>cwd[cwd.length-1];
+  root.innerHTML=`<div class="bar"><div class="mission">Range le dossier : les missions se cochent toutes seules.</div></div>
+   <div class="lay"><div><div class="ex"><div class="ex-t"><span>Explorateur de fichiers</span><span>–  ☐  ✕</span></div>
+   <div class="ex-tools"><button id="b-new">+ Nouveau dossier</button><button id="b-open">Ouvrir</button><button id="b-ren">Renommer</button><button id="b-copy">Copier</button><button id="b-cut">Couper</button><button id="b-paste">Coller</button><button id="b-del">Supprimer</button><button id="b-up">↑ Remonter</button></div>
+   <div class="ex-path" id="path"></div><div class="ex-m"><div class="ex-side" id="side"></div><div class="ex-files" id="files"></div></div></div>
+   <div class="preview" id="prev"></div><p class="small">Astuces : double-clic pour ouvrir · glisse un fichier sur un dossier pour le déplacer · F2 pour renommer · Suppr pour supprimer.</p></div>
+   <div class="card"><h3 style="margin:0 0 6px;color:var(--v9)">Missions</h3><ul class="tasks" id="tasks"></ul><p class="small" id="trash"></p></div></div>`;
+  const icn=c=>c.type==='dir'?ic('dir'):c.type==='img'?ic('img','#6a55b0'):ic('file','#2e2a3d');
+  function uniq(name,dir){if(!dir.ch.some(c=>c.n===name))return name;const m=name.match(/^(.*?)(\.[^.]*)?$/);let k=2;while(dir.ch.some(c=>c.n===`${m[1]} (${k})${m[2]||''}`))k++;return `${m[1]} (${k})${m[2]||''}`}
+  function draw(){const d=cur();
+    $('#path').innerHTML=cwd.map((x,k)=>`<span data-k="${k}">${esc(x.n)}</span>`).join(' › ');
+    $('#path').querySelectorAll('span').forEach(s=>s.onclick=()=>{cwd=cwd.slice(0,+s.dataset.k+1);sel=null;draw()});
+    const tree=(n,l)=>`<div data-id="${n.id}" style="padding-left:${8+l*14}px">📁 ${esc(n.n)}</div>`+n.ch.filter(c=>c.type==='dir').map(c=>tree(c,l+1)).join('');
+    $('#side').innerHTML=tree(ROOT,0)+`<div id="side-trash">🗑️ Corbeille (${TRASH.length})</div>`;
+    $('#side').querySelectorAll('[data-id]').forEach(s=>s.onclick=()=>{const path=[];const walk=(n,p)=>{if(n.id==+s.dataset.id){path.push(...p,n);return true}return n.ch.some(c=>c.type==='dir'&&walk(c,[...p,n]))};walk(ROOT,[]);cwd=path;sel=null;draw()});
+    $('#files').innerHTML=d.ch.length?d.ch.map(c=>`<div class="it ${sel===c.id?'sel':''}" draggable="true" data-id="${c.id}">${icn(c)}${renaming===c.id?`<input value="${esc(c.n)}" id="ren">`:`<span>${esc(c.n)}</span>`}</div>`).join(''):'<p class="small">Ce dossier est vide.</p>';
+    $('#files').querySelectorAll('.it').forEach(el=>{const c=d.ch.find(x=>x.id==el.dataset.id);
+      el.onclick=e=>{if(renaming===c.id)return;sel=c.id;draw()};
+      el.ondblclick=()=>open(c);
+      el.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.id)};
+      if(c.type==='dir'){el.ondragover=e=>{e.preventDefault();el.classList.add('drop')};el.ondragleave=()=>el.classList.remove('drop');
+        el.ondrop=e=>{e.preventDefault();const id=+e.dataTransfer.getData('text/plain');if(id===c.id)return;const it=d.ch.find(x=>x.id===id);if(!it)return;d.ch=d.ch.filter(x=>x!==it);it.n=uniq(it.n,c);c.ch.push(it);sel=null;check();draw()}}});
+    const r=$('#ren');if(r){r.focus();const dot=r.value.lastIndexOf('.');r.setSelectionRange(0,dot>0?dot:r.value.length);
+      const done=ok=>{const c=d.ch.find(x=>x.id===renaming);let v=r.value.trim();if(ok&&v&&c){if(c.type!=='dir'){const ext=c.n.match(/\.[^.]+$/);if(ext&&!v.toLowerCase().endsWith(ext[0].toLowerCase()))v+=ext[0]}c.n=d.ch.some(x=>x!==c&&x.n===v)?uniq(v,d):v}renaming=null;check();draw()};
+      r.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)};r.onblur=()=>done(true)}
+    const s=d.ch.find(x=>x.id===sel);['b-open','b-ren','b-copy','b-cut','b-del'].forEach(b=>$('#'+b).disabled=!s);$('#b-paste').disabled=!clip;$('#b-up').disabled=cwd.length<2;
+    $('#trash').textContent=TRASH.length?`Dans la corbeille : ${TRASH.map(x=>x.n).join(', ')}`:'';}
+  function open(c){if(c.type==='dir'){cwd.push(c);sel=null;$('#prev').style.display='none';draw()}else{$('#prev').style.display='block';$('#prev').innerHTML=(c.type==='img'?'🖼️ ':'📄 ')+'<b>'+esc(c.n)+'</b>\n'+esc(c.txt)}}
+  const S=()=>cur().ch.find(x=>x.id===sel);
+  $('#b-new').onclick=()=>{const n=F(uniq('Nouveau dossier',cur()),'dir');cur().ch.push(n);sel=n.id;renaming=n.id;draw()};
+  $('#b-open').onclick=()=>{const s=S();if(s)open(s)};
+  $('#b-ren').onclick=()=>{if(S()){renaming=sel;draw()}};
+  const clone=c=>({...c,id:++uid,ch:c.ch.map(clone)});
+  $('#b-copy').onclick=()=>{const s=S();if(s){clip={mode:'copy',it:s};draw()}};
+  $('#b-cut').onclick=()=>{const s=S();if(s){clip={mode:'cut',it:s,from:cur()};draw()}};
+  $('#b-paste').onclick=()=>{if(!clip)return;const d=cur();
+    if(clip.mode==='copy'){const c=clone(clip.it);const m=c.n.match(/^(.*?)(\.[^.]*)?$/);c.n=d.ch.some(x=>x.n===c.n)?uniq(`${m[1]} - Copie${m[2]||''}`,d):c.n;d.ch.push(c);sel=c.id}
+    else{if(clip.it.type==='dir'&&cwd.includes(clip.it)){return}clip.from.ch=clip.from.ch.filter(x=>x!==clip.it);clip.it.n=uniq(clip.it.n,d);d.ch.push(clip.it);sel=clip.it.id;clip=null}
+    check();draw()};
+  $('#b-del').onclick=()=>{const s=S();if(!s)return;cur().ch=cur().ch.filter(x=>x!==s);TRASH.push(s);sel=null;check();draw()};
+  $('#b-up').onclick=()=>{if(cwd.length>1){cwd.pop();sel=null;draw()}};
+  document.onkeydown=e=>{if(!$('#files')||renaming)return;if(e.key==='F2'&&S()){e.preventDefault();renaming=sel;draw()}if(e.key==='Delete'&&S())$('#b-del').onclick()};
+  let doneOnce=false;
+  function check(){const st=T.map(t=>t[1]());$('#tasks').innerHTML=T.map((t,k)=>`<li class="${st[k]?'ok':''}"><span class="bx">${st[k]?'✓':''}</span><span>${t[0]}</span></li>`).join('');
+    // une erreur si on supprime un fichier utile (pas le doublon, pas un dossier vide)
+    TRASH.forEach(x=>{if(!x.counted){x.counted=1;if(x.n!=='IMG_2042 (1).png'&&!(x.type==='dir'&&!x.ch.length))ERR++}});
+    if(st.every(Boolean)&&!doneOnce){doneOnce=true;setTimeout(()=>{document.onkeydown=null;finish('Ton dossier est rangé : tu retrouves tout en quelques secondes.')},700)}}
+  check();draw();}
+
+/* 7. loupes : un écran avec 4 loupes */
+function lvlLoupes(root){
+  const S=[["Tu ne retrouves plus ton fichier « expose_volcans » sur l'ordinateur.","sys","expose_volcans"],
+           ["Ouvre la calculatrice : son icône n'est pas sur le bureau.","sys","calculatrice"],
+           ["Dans l'article ouvert, trouve vite le mot « hiberne ».","ctrlf","hiberne"],
+           ["Combien pèse un hippopotame ? Cherche sur le Web.","web","hippopotame poids"],
+           ["Tu es sur l'encyclopédie : ouvre son article « Volcan ».","site","volcan"],
+           ["Cherche des images de châteaux forts.","web","\"château fort\""]];
+  const WH={web:"Le moteur de recherche (barre du navigateur) cherche sur tout le Web.",site:"La loupe du site cherche seulement dans ce site.",ctrlf:"Ctrl + F trouve un mot dans la page ouverte.",sys:"La recherche de l'ordinateur trouve les fichiers et les applications de l'appareil."};
+  const ART="Le hérisson est un petit mammifère. En hiver, quand il fait froid, il hiberne dans un nid de feuilles. Pendant qu'il hiberne, son cœur bat très lentement. Au printemps, il se réveille et cherche des insectes.";
+  let i=0;
+  function step(){const [q,good,word]=S[i];let tried=false,okd=false;
+    root.innerHTML=`<div class="bar"><div class="mission">${q}</div><span class="pill">${i+1} / ${S.length}</span></div>
+    <div style="position:relative"><div class="scr"><div class="win"><div class="br-tabs"><span class="br-tab on">Hérisson - Encyclopédie junior</span><span class="br-tab">+</span></div>
+     <div class="br-bar"><span class="nav">←→↻</span><span class="br-url hot" data-t="web">🔍 Rechercher sur le Web ou taper une adresse</span><span class="ctrlf hot" data-t="ctrlf">Ctrl + F</span></div>
+     <div style="padding:12px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="color:var(--v9);font:600 20px Fredoka,sans-serif">Encyclopédie junior</b><span class="sitebox hot" data-t="site">🔍 Rechercher dans l'encyclopédie</span></div>
+     <h2 style="margin:10px 0 4px">Hérisson</h2><p id="art" style="font-size:16px">${ART}</p></div></div>
+     <div class="tbar"><span class="sysq hot" data-t="sys">🔍 Rechercher dans l'ordinateur</span><span>${ic('dir').replace('<svg','<svg width="24" height="24"')}</span><span>${ic('globe','#fff').replace('<svg','<svg width="24" height="24"')}</span></div></div><div id="pop"></div></div>
+    <div class="fb" id="fb"></div><div style="text-align:center;margin-top:10px"><button class="btn" id="nx" style="display:none">Suivant</button></div>`;
+    root.querySelectorAll('.hot').forEach(h=>h.onclick=()=>{if(okd)return;const t=h.dataset.t;
+      if(t!==good){h.classList.add('bad');if(!tried)ERR++;tried=true;$('#fb').className='fb on ko';$('#fb').innerHTML='✘ '+WH[t]+' Est-ce là que se trouve ce que tu cherches ?';return}
+      okd=true;h.classList.add('good');root.querySelectorAll('.hot').forEach(x=>x!==h&&x.classList.remove('bad'));
+      const r=h.getBoundingClientRect(),pr=$('#pop').parentElement.getBoundingClientRect();
+      $('#pop').innerHTML=`<div class="popup" style="left:${Math.min(r.left-pr.left,pr.width-370)}px;top:${r.bottom-pr.top+6}px"><div class="sbar"><input type="text" id="pq" value="" placeholder="tape ta recherche"><button class="btn s" id="pg">OK</button></div><div id="pr" class="small" style="margin-top:6px">Tape par exemple : <b>${esc(word)}</b></div></div>`;
+      if(t==='sys'&&(r.top-pr.top)>200)$('.popup').style.top=(r.top-pr.top-120)+'px';
+      $('#pq').focus();
+      const run=()=>{const v=$('#pq').value.trim();if(!v)return;let out='';
+        if(t==='sys')out=word==='calculatrice'?`<b>Meilleur résultat</b><br>${ic('app').replace('<svg','<svg width="22" height="22"')} Calculatrice · application`:`<b>Fichiers</b><br>${ic('file').replace('<svg','<svg width="22" height="22"')} expose_volcans.docx · Documents › Sciences`;
+        if(t==='ctrlf'){const n=(ART.match(/hiberne/g)||[]).length;$('#art').innerHTML=ART.replace(/hiberne/g,'<mark>hiberne</mark>');out=`<b>${n} résultats</b> pour « hiberne » dans cette page`}
+        if(t==='site')out=`<b>Encyclopédie junior · 3 articles</b><br>Volcan · Volcan Etna · Volcanologue`;
+        if(t==='web')out=`<b>Résultats sur le Web</b><br>${word.includes('hippo')?'Hippopotame : un adulte pèse environ 1,5 à 3 tonnes…':'Images de châteaux forts ▦ ▦ ▦'}`;
+        $('#pr').innerHTML=out;$('#fb').className='fb on ok';$('#fb').innerHTML='✔ '+WH[t];$('#nx').style.display=''};
+      $('#pg').onclick=run;$('#pq').onkeydown=e=>{if(e.key==='Enter')run()}});
+    $('#nx').onclick=()=>{i++;i<S.length?step():finish('Le Web, un site, une page, l\'ordinateur : chaque endroit a sa loupe.')};}
+  step();}
+
+/* ---------- enseignant ---------- */
+$('#teacher').onclick=()=>{show('s-teacher');drawT()};$('#t-back').onclick=()=>{show('s-who');renderWho()};
+function drawT(){const n=Object.keys(DB).sort((a,b)=>a.localeCompare(b));
+  $('#t-table').innerHTML=n.length?`<table class="cl"><tr><th>Prénom</th>${LV.map((l,k)=>`<th title="${l.t}">${k+1}</th>`).join('')}<th>Total</th><th></th></tr>`+n.map(x=>{let t=0;return `<tr><td><b>${esc(x)}</b></td>${LV.map(l=>{const s=DB[x][l.id]||0;t+=s;return `<td>${s?'★'.repeat(s):'·'}</td>`}).join('')}<td>${t}/${LV.length*3}</td><td><button class="btn s" data-d="${esc(x)}">Supprimer</button></td></tr>`}).join('')+'</table>'
+   +`<p class="small">${LV.map((l,k)=>`${k+1}. ${l.t}`).join(' · ')}</p>`:'<p>Aucun joueur sur ce poste.</p>';
+  $('#t-table').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const x=b.dataset.d;if(b.dataset.c){delete DB[x];save();drawT()}else{b.dataset.c=1;b.textContent='Confirmer ?'}});}
+renderWho();
+</script>
+</body>
+</html>
